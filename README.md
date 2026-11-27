@@ -1,2 +1,1 @@
-# Tryson-kayange-
-My first project 
+Tryson kayange 
