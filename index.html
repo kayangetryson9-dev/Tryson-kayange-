@@ -1,0 +1,745 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personal Account Management System</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+/* LOGIN PAGE */
+#authPage {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: linear-gradient(135deg,#0f172a,#2563eb);
+}
+
+.auth-box {
+    background: white;
+    padding: 35px;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 10px 30px #0003;
+}
+
+.auth-box h2 {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.auth-box p {
+    text-align: center;
+    color: #64748b;
+    margin-bottom: 20px;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    margin: 9px 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    outline: none;
+}
+
+button {
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+.auth-box button {
+    width: 100%;
+    margin-top: 10px;
+}
+
+.auth-box a {
+    color: #2563eb;
+    cursor: pointer;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* DASHBOARD */
+#dashboard {
+    display: none;
+}
+
+.sidebar {
+    width: 230px;
+    height: 100vh;
+    background: #0f172a;
+    color: white;
+    position: fixed;
+    padding: 25px 15px;
+}
+
+.sidebar h2 {
+    margin-bottom: 30px;
+    font-size: 21px;
+}
+
+.sidebar button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    margin: 8px 0;
+    padding: 13px;
+}
+
+.sidebar button:hover,
+.sidebar button.active {
+    background: #2563eb;
+}
+
+.sidebar .logout {
+    background: #dc2626;
+    margin-top: 35px;
+}
+
+.main {
+    margin-left: 230px;
+    padding: 25px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    gap: 10px;
+}
+
+.topbar span {
+    color: #64748b;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.card {
+    padding: 23px;
+    border-radius: 10px;
+    background: white;
+    box-shadow: 0 2px 8px #0000000d;
+}
+
+.card h3 {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.card h1 {
+    font-size: 25px;
+}
+
+.green {
+    color: #16a34a;
+}
+
+.red {
+    color: #dc2626;
+}
+
+.section {
+    display: none;
+    background: white;
+    padding: 22px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.section.active {
+    display: block;
+}
+
+.section h2 {
+    margin-bottom: 18px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+    gap: 10px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    min-width: 500px;
+}
+
+th, td {
+    padding: 13px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+}
+
+th {
+    background: #f8fafc;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+.delete-btn {
+    background: #dc2626;
+    padding: 8px 12px;
+}
+
+.small-btn {
+    margin-top: 10px;
+}
+
+@media(max-width:700px) {
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        padding: 15px;
+    }
+
+    .sidebar h2 {
+        margin-bottom: 12px;
+    }
+
+    .sidebar button {
+        display: inline-block;
+        width: auto;
+        margin: 3px;
+    }
+
+    .sidebar .logout {
+        margin-top: 5px;
+    }
+
+    .main {
+        margin-left: 0;
+        padding: 15px;
+    }
+
+    .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN AND REGISTER -->
+<div id="authPage">
+
+    <div class="auth-box" id="loginBox">
+        <h2>My Account System</h2>
+        <p>Login to your personal dashboard</p>
+
+        <input type="email" id="loginEmail" placeholder="Email address">
+        <input type="password" id="loginPassword" placeholder="Password">
+
+        <button onclick="login()">Login</button>
+
+        <p style="margin-top:20px">
+            Don't have an account?
+            <a onclick="showRegister()">Register</a>
+        </p>
+    </div>
+
+    <div class="auth-box hidden" id="registerBox">
+        <h2>Create Account</h2>
+        <p>Register your personal account</p>
+
+        <input type="text" id="regName" placeholder="Full name">
+        <input type="email" id="regEmail" placeholder="Email address">
+        <input type="password" id="regPassword" placeholder="Password">
+
+        <button onclick="register()">Register</button>
+
+        <p style="margin-top:20px">
+            Already registered?
+            <a onclick="showLogin()">Login</a>
+        </p>
+    </div>
+
+</div>
+
+<!-- MAIN DASHBOARD -->
+<div id="dashboard">
+
+    <div class="sidebar">
+        <h2>My Account</h2>
+
+        <button class="active" onclick="showSection('home',this)">Dashboard</button>
+        <button onclick="showSection('transactions',this)">Transactions</button>
+        <button onclick="showSection('add',this)">Add Transaction</button>
+        <button onclick="showSection('profile',this)">My Profile</button>
+
+        <button class="logout" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="main">
+
+        <div class="topbar">
+            <div>
+                <h2>Dashboard</h2>
+                <span>Welcome, <b id="welcomeName"></b></span>
+            </div>
+            <span id="today"></span>
+        </div>
+
+        <!-- HOME -->
+        <div class="section active" id="home">
+
+            <div class="cards">
+
+                <div class="card">
+                    <h3>Total Balance</h3>
+                    <h1 id="balance">MWK 0</h1>
+                </div>
+
+                <div class="card">
+                    <h3>Total Income</h3>
+                    <h1 class="green" id="income">MWK 0</h1>
+                </div>
+
+                <div class="card">
+                    <h3>Total Expenses</h3>
+                    <h1 class="red" id="expenses">MWK 0</h1>
+                </div>
+
+                <div class="card">
+                    <h3>Transactions</h3>
+                    <h1 id="totalTransactions">0</h1>
+                </div>
+
+            </div>
+
+            <h2>Recent Transactions</h2>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentTable"></tbody>
+                </table>
+            </div>
+
+        </div>
+
+        <!-- TRANSACTIONS -->
+        <div class="section" id="transactions">
+
+            <h2>Transaction History</h2>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="transactionTable"></tbody>
+                </table>
+            </div>
+
+        </div>
+
+        <!-- ADD TRANSACTION -->
+        <div class="section" id="add">
+
+            <h2>Add New Transaction</h2>
+
+            <div class="form-grid">
+
+                <input type="text" id="description"
+                       placeholder="Transaction description">
+
+                <input type="number" id="amount"
+                       placeholder="Amount (MWK)" min="0.01" step="0.01">
+
+                <select id="type">
+                    <option value="income">Income</option>
+                    <option value="expense">Expense</option>
+                </select>
+
+                <input type="date" id="transactionDate">
+
+            </div>
+
+            <button class="small-btn" onclick="addTransaction()">
+                Save Transaction
+            </button>
+
+        </div>
+
+        <!-- PROFILE -->
+        <div class="section" id="profile">
+
+            <h2>My Profile</h2>
+
+            <label>Full Name</label>
+            <input type="text" id="profileName">
+
+            <label>Email Address</label>
+            <input type="email" id="profileEmail" disabled>
+
+            <button onclick="updateProfile()">Update Profile</button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+// DATABASE (Browser LocalStorage)
+
+function getUsers() {
+    return JSON.parse(localStorage.getItem("users")) || [];
+}
+
+function saveUsers(users) {
+    localStorage.setItem("users", JSON.stringify(users));
+}
+
+let currentUser = null;
+let transactions = [];
+
+// REGISTER
+
+function showRegister() {
+    loginBox.classList.add("hidden");
+    registerBox.classList.remove("hidden");
+}
+
+function showLogin() {
+    registerBox.classList.add("hidden");
+    loginBox.classList.remove("hidden");
+}
+
+function register() {
+
+    let name = regName.value.trim();
+    let email = regEmail.value.trim().toLowerCase();
+    let password = regPassword.value;
+
+    if (!name || !email || !password) {
+        alert("Please complete all fields");
+        return;
+    }
+
+    if (password.length < 8) {
+        alert("Password must have at least 8 characters");
+        return;
+    }
+
+    let users = getUsers();
+
+    if (users.some(u => u.email === email)) {
+        alert("Email already registered");
+        return;
+    }
+
+    users.push({
+        name,
+        email,
+        password
+    });
+
+    saveUsers(users);
+
+    alert("Registration successful! Please login.");
+
+    regName.value = "";
+    regEmail.value = "";
+    regPassword.value = "";
+
+    showLogin();
+}
+
+// LOGIN
+
+function login() {
+
+    let email = loginEmail.value.trim().toLowerCase();
+    let password = loginPassword.value;
+
+    let user = getUsers().find(
+        u => u.email === email && u.password === password
+    );
+
+    if (!user) {
+        alert("Incorrect email or password");
+        return;
+    }
+
+    currentUser = user;
+
+    transactions = JSON.parse(
+        localStorage.getItem("transactions_" + user.email)
+    ) || [];
+
+    authPage.style.display = "none";
+    dashboard.style.display = "block";
+
+    loadDashboard();
+}
+
+// LOGOUT
+
+function logout() {
+    currentUser = null;
+    transactions = [];
+
+    dashboard.style.display = "none";
+    authPage.style.display = "flex";
+
+    loginPassword.value = "";
+}
+
+// DASHBOARD
+
+function loadDashboard() {
+
+    welcomeName.textContent = currentUser.name;
+    profileName.value = currentUser.name;
+    profileEmail.value = currentUser.email;
+
+    today.textContent = new Date().toLocaleDateString();
+
+    refreshDashboard();
+}
+
+// NAVIGATION
+
+function showSection(id, button) {
+
+    document.querySelectorAll(".section").forEach(section => {
+        section.classList.remove("active");
+    });
+
+    document.getElementById(id).classList.add("active");
+
+    document.querySelectorAll(".sidebar button").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    if (id === "transactions" || id === "home") {
+        refreshDashboard();
+    }
+}
+
+// SAVE TRANSACTIONS
+
+function saveTransactions() {
+
+    localStorage.setItem(
+        "transactions_" + currentUser.email,
+        JSON.stringify(transactions)
+    );
+
+}
+
+// ADD TRANSACTION
+
+function addTransaction() {
+
+    let desc = description.value.trim();
+    let amountValue = Number(amount.value);
+    let transactionType = type.value;
+    let date = transactionDate.value;
+
+    if (!desc || !Number.isFinite(amountValue) ||
+        amountValue <= 0 || !date) {
+
+        alert("Please enter valid transaction details");
+        return;
+    }
+
+    transactions.push({
+        id: Date.now(),
+        description: desc,
+        amount: amountValue,
+        type: transactionType,
+        date: date
+    });
+
+    saveTransactions();
+
+    description.value = "";
+    amount.value = "";
+    transactionDate.value = "";
+
+    alert("Transaction added successfully!");
+
+    refreshDashboard();
+    showSection("transactions", document.querySelectorAll(".sidebar button")[1]);
+}
+
+// DELETE TRANSACTION
+
+function deleteTransaction(id) {
+
+    if (!confirm("Delete this transaction?")) return;
+
+    transactions = transactions.filter(t => t.id !== id);
+
+    saveTransactions();
+    refreshDashboard();
+}
+
+// FORMAT CURRENCY
+
+function money(amount) {
+    return "MWK " + Number(amount).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+// REFRESH DASHBOARD
+
+function refreshDashboard() {
+
+    let totalIncome = transactions
+        .filter(t => t.type === "income")
+        .reduce((sum,t) => sum + t.amount, 0);
+
+    let totalExpenses = transactions
+        .filter(t => t.type === "expense")
+        .reduce((sum,t) => sum + t.amount, 0);
+
+    let balance = totalIncome - totalExpenses;
+
+    document.getElementById("balance").textContent = money(balance);
+    document.getElementById("income").textContent = money(totalIncome);
+    document.getElementById("expenses").textContent = money(totalExpenses);
+
+    totalTransactions.textContent = transactions.length;
+
+    let sorted = [...transactions].sort(
+        (a,b) => b.id - a.id
+    );
+
+    transactionTable.innerHTML = "";
+
+    sorted.forEach(t => {
+
+        let row = document.createElement("tr");
+
+        [t.description, t.type, money(t.amount), t.date]
+            .forEach(value => {
+                let cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+
+        let actionCell = document.createElement("td");
+        let deleteButton = document.createElement("button");
+
+        deleteButton.textContent = "Delete";
+        deleteButton.className = "delete-btn";
+        deleteButton.onclick = () => deleteTransaction(t.id);
+
+        actionCell.appendChild(deleteButton);
+        row.appendChild(actionCell);
+
+        transactionTable.appendChild(row);
+    });
+
+    recentTable.innerHTML = "";
+
+    sorted.slice(0,5).forEach(t => {
+
+        let row = document.createElement("tr");
+
+        [t.description, t.type, money(t.amount), t.date]
+            .forEach(value => {
+                let cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+
+        recentTable.appendChild(row);
+    });
+}
+
+// UPDATE PROFILE
+
+function updateProfile() {
+
+    let newName = profileName.value.trim();
+
+    if (!newName) {
+        alert("Name cannot be empty");
+        return;
+    }
+
+    let users = getUsers();
+
+    let user = users.find(u => u.email === currentUser.email);
+
+    user.name = newName;
+
+    saveUsers(users);
+
+    currentUser.name = newName;
+
+    welcomeName.textContent = newName;
+
+    alert("Profile updated successfully!");
+}
+
+</script>
+
+</body>
+</html>
